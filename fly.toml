@@ -1,35 +1,36 @@
-# GestDept — configuration Fly.io (déploiement permanent)
-# Nom d'app fixe = nom de domaine fixe : gest-dept.fly.dev
-app = "gest-dept"
-primary_region = "fra"
+# fly.toml app configuration file generated for gest-dept on 2026-12-30T15:12:45Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'gest-dept'
+primary_region = 'fra'
 
 [build]
+[[mounts]]
+  source = 'gestdept_data'
+  destination = '/data/db'
 
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = "stop"     # l'app se met en veille mais REdémarre seule à chaque visite
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ["app"]
+  processes = ['app']
 
   [http_service.concurrency]
-    type = "requests"
-    soft_limit = 200
+    type = 'requests'
     hard_limit = 250
+    soft_limit = 200
 
-[[http_service.checks]]
-  interval = "30s"
-  timeout = "5s"
-  grace_period = "10s"
-  method = "GET"
-  path = "/api/health"
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/api/health'
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
-
-# LA BASE DE DONNÉES : volume persistant — les données survivent aux redéploiements.
-[mounts]
-  source = "gestdept_data"
-  destination = "/data/db"
+  size = 'shared-cpu-1x'
+  memory = '512mb'
