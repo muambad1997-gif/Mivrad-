@@ -1,7 +1,7 @@
 # GestDept — configuration Fly.io (déploiement permanent)
 # Nom d'app fixe = nom de domaine fixe : gest-dept.fly.dev
 app = "gest-dept"
-primary_region = "cdg"
+primary_region = "fra"
 
 [build]
 
