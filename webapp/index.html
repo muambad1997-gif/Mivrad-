@@ -33,7 +33,11 @@
     </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-    <div style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:15px;font-weight:bold;letter-spacing:0.5px;color:#D4AF37;text-shadow:0 1px 2px rgba(0,0,0,0.6);z-index:9999;pointer-events:none;font-family:sans-serif;">Œuvre de David Muamba</div>
+    <style>
+@keyframes davidMove{to{background-position:200% center}}
+@keyframes davidFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
+</style>
+<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;white-space:nowrap;font-size:12px;font-weight:600;font-family:sans-serif;padding:6px 14px;border-radius:999px;background-image:linear-gradient(90deg,#7c3aed,#2563eb,#059669,#7c3aed);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:davidMove 4s linear infinite,davidFloat 2.5s ease-in-out infinite;">L'œuvre de David Muamba</div>
   <script src="/_expo/static/js/web/index-b95a919d1a4ecc63fe47961cb3b8a9c9.js" defer></script>
 </body>
 </html>
