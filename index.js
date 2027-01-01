@@ -47,6 +47,7 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS messages_pair_idx ON messages(sender_id, recipient_id);
 `)
+db.exec(`CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, author_id INTEGER NOT NULL REFERENCES users(id), body TEXT, link TEXT, photo TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); CREATE TABLE IF NOT EXISTS post_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL REFERENCES posts(id), author_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`)
 const columns = db.prepare("PRAGMA table_info(users)").all().map((column) => column.name)
 if (!columns.includes("phone")) db.exec("ALTER TABLE users ADD COLUMN phone TEXT")
 if (!columns.includes("pin_hash")) db.exec("ALTER TABLE users ADD COLUMN pin_hash TEXT")
