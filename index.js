@@ -589,6 +589,41 @@ fastify.post("/api/alerts/read", { preHandler: auth }, async (request, reply) =>
   db.prepare("UPDATE users SET alerts_read_at = CURRENT_TIMESTAMP WHERE id = ?").run(me.id)
   return { ok: true }
 })
+fastify.get("/api/posts", { preHandler: auth }, async (request) => {
+  const me = currentUser(request)
+  const posts = db.prepare("SELECT p.id, p.body, p.link, p.photo, p.created_at, p.author_id, u.name AS author_name, u.photo AS author_photo FROM posts p JOIN users u ON u.id = p.author_id WHERE p.author_id = ? OR p.author_id IN (SELECT CASE WHEN requester_id = ? THEN addressee_id ELSE requester_id END FROM friendships WHERE status = 'accepted' AND (requester_id = ? OR addressee_id = ?)) ORDER BY p.id DESC LIMIT 100").all(me.id, me.id, me.id, me.id)
+  for (const p of posts) p.comments = db.prepare("SELECT c.id, c.body, c.created_at, c.author_id, u.name AS author_name, u.photo AS author_photo FROM post_comments c JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id ASC").all(p.id)
+  return { data: posts }
+})
+fastify.post("/api/posts", { preHandler: auth }, async (request, reply) => {
+  const me = currentUser(request)
+  const body = typeof request.body?.body === "string" ? request.body.body.trim().slice(0, 2000) : ""
+  const link = typeof request.body?.link === "string" ? request.body.link.trim().slice(0, 500) : ""
+  const photo = typeof request.body?.photo === "string" ? request.body.photo : ""
+  if (!body && !link && !photo) return reply.code(400).send({ error: "Publication vide" })
+  if (link && !/^https?:\/\//i.test(link)) return reply.code(400).send({ error: "Lien invalide" })
+  const result = db.prepare("INSERT INTO posts (author_id, body, link, photo) VALUES (?, ?, ?, ?)").run(me.id, body || null, link || null, photo || null)
+  return reply.code(201).send({ data: { id: result.lastInsertRowid } })
+})
+fastify.post("/api/posts/:id/comments", { preHandler: auth }, async (request, reply) => {
+  const me = currentUser(request)
+  const post = db.prepare("SELECT * FROM posts WHERE id = ?").get(Number(request.params.id))
+  if (!post) return reply.code(404).send({ error: "Publication introuvable" })
+  const visible = post.author_id === me.id || db.prepare("SELECT id FROM friendships WHERE status = 'accepted' AND ((requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?))").get(me.id, post.author_id, post.author_id, me.id)
+  if (!visible) return reply.code(403).send({ error: "Non autorise" })
+  const body = typeof request.body?.body === "string" ? request.body.body.trim().slice(0, 1000) : ""
+  if (!body) return reply.code(400).send({ error: "Commentaire vide" })
+  const result = db.prepare("INSERT INTO post_comments (post_id, author_id, body) VALUES (?, ?, ?)").run(post.id, me.id, body)
+  return reply.code(201).send({ data: { id: result.lastInsertRowid } })
+})
+fastify.delete("/api/posts/:id", { preHandler: auth }, async (request, reply) => {
+  const me = currentUser(request)
+  const post = db.prepare("SELECT * FROM posts WHERE id = ? AND author_id = ?").get(Number(request.params.id), me.id)
+  if (!post) return reply.code(404).send({ error: "Publication introuvable" })
+  db.prepare("DELETE FROM post_comments WHERE post_id = ?").run(post.id)
+  db.prepare("DELETE FROM posts WHERE id = ?").run(post.id)
+  return { ok: true }
+})
 
 fastify.setErrorHandler((error, request, reply) => {
   request.log.error(error)
