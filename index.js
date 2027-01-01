@@ -112,6 +112,7 @@ for (const user of seedUsers) {
 // Application Expo (build statique) à la racine, site vitrine sous /site.
 fastify.register(require("@fastify/static"), { root: path.join(__dirname, "webapp"), prefix: "/" })
 fastify.register(require("@fastify/static"), { root: path.join(__dirname, "public", "site"), prefix: "/site/", decorateReply: false })
+fastify.addHook("onSend", async (request, reply, payload) => { const url = request.url.split("?")[0]; if (url.startsWith("/_expo/")) reply.header("Cache-Control", "public, max-age=31536000, immutable"); else if (url === "/" || url.endsWith(".html")) reply.header("Cache-Control", "no-cache"); return payload })
 fastify.register(require("@fastify/cors"), { origin: true })
 fastify.register(require("@fastify/rate-limit"), { global: false })
 fastify.register(require("@fastify/jwt"), { secret: process.env.JWT_SECRET || "CHANGEZ-CE-SECRET-EN-PRODUCTION" })
