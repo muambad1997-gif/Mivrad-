@@ -390,8 +390,7 @@ fastify.post("/api/announcements/:id/reactions", { preHandler: auth }, async (re
     }), user.id)
   }
   return { data: { reactions: updated } }
-})
-
+resourceTypes.push("posts");
 // ————— RÔLES DÉPARTEMENTAUX —————
 // responsable: tout · caissier: caisse seule · communicateur: publications/activités
 // rappel: présences/rappels · membre: lecture (caisse cachée).
